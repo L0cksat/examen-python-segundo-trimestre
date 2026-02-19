@@ -24,3 +24,28 @@ class IncidenciaResponse(IncidenciaCreate):
     class Config:
         from_attributes = True
 
+app.include_router(auth_router)
+
+@app.get("/")
+def root():
+    return {"ok": True, "mensaje": "API con MySQL lista. Por favor Ve a /docs"}
+
+@app.get("/privado")
+def privado(usuario: str = Depends(get_current_user)):
+    return {"mensaje": f"Hola {usuario}, estás autenticado"}
+
+@app.get("/nombre")
+def nombre(usuario: str = Depends(get_current_user)):
+    return {"usuario": usuario}
+
+@app.get("/incidencias", response_model=list[IncidenciaResponse])
+def listar_incidencias(db: Session = Depends(get_db)):
+    return db.query(Incidencia).all()
+
+@app.post("/incidencias", response_model=IncidenciaResponse, status_code=201)
+def crear_incidencia(incidencia: IncidenciaCreate, db: Session = Depends(get_db), usuario: str = Depends(get_current_user)):
+    nuevo = Incidencia(titulo=incidencia.titulo, descripcion=incidencia.descripcion, prioridad=incidencia.prioridad, estado=incidencia.estado)
+    db.add(nuevo)
+    db.commit()
+    db.refresh(nuevo)
+    return nuevo

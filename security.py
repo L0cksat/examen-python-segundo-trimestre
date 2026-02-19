@@ -4,7 +4,7 @@ from passlib.context import CryptContext
 SECRET_KEY ="ChuckNorris2026"
 ALGORITHM = "HS256"
 
-pwd_context = CryptContext(schemes=["bcrypt"], decprecated="auto")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
